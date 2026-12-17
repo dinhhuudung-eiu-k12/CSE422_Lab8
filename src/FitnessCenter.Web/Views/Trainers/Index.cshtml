@@ -1,0 +1,37 @@
+@model IReadOnlyList<FitnessCenter.Domain.Entities.Trainer>
+@{
+    ViewData["Title"] = "Trainers";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold mb-0">Trainers</h2>
+    <a asp-action="Create" class="btn btn-primary">Add Trainer</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Full Name</th>
+                    <th>Specialization</th>
+                    <th>Certification</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var trainer in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@trainer.FullName</td>
+                        <td>@trainer.Specialization</td>
+                        <td><span class="badge bg-secondary">@trainer.CertificationCode</span></td>
+                        <td>@trainer.Email</td>
+                        <td>@trainer.PhoneNumber</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

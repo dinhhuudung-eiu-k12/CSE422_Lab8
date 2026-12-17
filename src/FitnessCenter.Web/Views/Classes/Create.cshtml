@@ -1,0 +1,60 @@
+@using FitnessCenter.Domain.Entities
+@model FitnessClassFormViewModel
+@{
+    ViewData["Title"] = "Add Class";
+    var trainers = ViewBag.Trainers as IReadOnlyList<Trainer> ?? [];
+}
+
+<h2 class="fw-bold mb-4">Add Group Class</h2>
+
+<form asp-action="Create" method="post" class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="ClassCode" class="form-label">Class Code</label>
+                <input asp-for="ClassCode" class="form-control" placeholder="CLS105" />
+                <span asp-validation-for="ClassCode" class="text-danger small"></span>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="Title" class="form-label">Title</label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="TrainerId" class="form-label">Trainer</label>
+                <select asp-for="TrainerId" class="form-select">
+                    <option value="0">-- Select Trainer --</option>
+                    @foreach (var trainer in trainers)
+                    {
+                        <option value="@trainer.Id">@trainer.FullName (@trainer.Specialization)</option>
+                    }
+                </select>
+                <span asp-validation-for="TrainerId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Capacity" class="form-label">Capacity</label>
+                <input asp-for="Capacity" class="form-control" type="number" min="1" max="200" />
+                <span asp-validation-for="Capacity" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="StartTime" class="form-label">Start Time</label>
+                <input asp-for="StartTime" class="form-control" type="datetime-local" value="@Model.StartTime.ToString("yyyy-MM-ddTHH:mm")" />
+                <span asp-validation-for="StartTime" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="EndTime" class="form-label">End Time</label>
+                <input asp-for="EndTime" class="form-control" type="datetime-local" value="@Model.EndTime.ToString("yyyy-MM-ddTHH:mm")" />
+                <span asp-validation-for="EndTime" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-end gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Create Class</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

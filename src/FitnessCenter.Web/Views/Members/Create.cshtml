@@ -1,0 +1,117 @@
+@using FitnessCenter.Domain.Enums
+@model MemberCreateViewModel
+@{
+    ViewData["Title"] = "Add Member";
+    var strategies = ViewBag.Strategies as IReadOnlyList<string> ?? ["Standard"];
+}
+
+<h2 class="fw-bold mb-4">Add New Member</h2>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <form asp-action="Create" method="post" class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="MemberCode" class="form-label">Member Code</label>
+                        <input asp-for="MemberCode" class="form-control" placeholder="MEM005" />
+                        <span asp-validation-for="MemberCode" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="FullName" class="form-label">Full Name</label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                        <input asp-for="PhoneNumber" class="form-control" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="PlanType" class="form-label">Membership Plan</label>
+                        <select asp-for="PlanType" asp-items="Html.GetEnumSelectList<PlanType>()" class="form-select" id="planTypeSelect"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="DurationMonths" class="form-label">Duration (Months)</label>
+                        <input asp-for="DurationMonths" class="form-control" type="number" min="1" max="36" id="durationInput" />
+                        <span asp-validation-for="DurationMonths" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="StartDate" class="form-label">Start Date</label>
+                        <input asp-for="StartDate" class="form-control" type="date" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="DiscountStrategyName" class="form-label">Discount Strategy</label>
+                        <select asp-for="DiscountStrategyName" class="form-select" id="strategySelect">
+                            @foreach (var strategy in strategies)
+                            {
+                                <option value="@strategy">@strategy</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-end gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Create Member &amp; Record Payment</button>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white fw-semibold">Live Fee Calculation (Strategy + Factory)</div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Base Fee:</span>
+                    <strong id="feeBase">-</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Discount Rate:</span>
+                    <strong id="feeRate">-</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Discount Amount:</span>
+                    <strong class="text-success" id="feeDiscount">-</strong>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between fs-5">
+                    <span>Total Payable:</span>
+                    <strong class="text-primary" id="feeFinal">-</strong>
+                </div>
+                <div class="small text-muted mt-3">
+                    Plans: Basic (500k, 8 classes), Standard (800k, 16 classes), VIP (1.5M, unlimited).
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        async function updateFeePreview() {
+            const plan = document.getElementById('planTypeSelect').value;
+            const months = document.getElementById('durationInput').value;
+            const strategy = document.getElementById('strategySelect').value;
+            if (!months || Number(months) < 1) return;
+            const response = await fetch(`/Home/CalculateFee?planType=${plan}&durationMonths=${months}&strategy=${encodeURIComponent(strategy)}`);
+            if (!response.ok) return;
+            const data = await response.json();
+            const fmt = (n) => Number(n).toLocaleString('en-US') + ' VND';
+            document.getElementById('feeBase').textContent = fmt(data.baseAmount);
+            document.getElementById('feeRate').textContent = Math.round(data.discountRate * 100) + '%';
+            document.getElementById('feeDiscount').textContent = '-' + fmt(data.discountAmount);
+            document.getElementById('feeFinal').textContent = fmt(data.finalAmount);
+        }
+        document.getElementById('planTypeSelect').addEventListener('change', updateFeePreview);
+        document.getElementById('durationInput').addEventListener('input', updateFeePreview);
+        document.getElementById('strategySelect').addEventListener('change', updateFeePreview);
+        updateFeePreview();
+    </script>
+}

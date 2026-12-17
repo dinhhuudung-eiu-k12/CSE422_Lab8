@@ -1,0 +1,114 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">Fitness Center Dashboard</h2>
+    <div class="d-flex gap-2">
+        <a asp-controller="Members" asp-action="Create" class="btn btn-primary">New Member</a>
+        <a asp-controller="Classes" asp-action="Create" class="btn btn-outline-primary">New Class</a>
+        <a asp-controller="Bookings" asp-action="Index" class="btn btn-success">Book Class</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Total Members</div>
+                <div class="fs-2 fw-bold text-primary">@Model.TotalMembers</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Active Memberships</div>
+                <div class="fs-2 fw-bold text-success">@Model.ActiveMembers</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Scheduled Classes</div>
+                <div class="fs-2 fw-bold text-info">@Model.ScheduledClasses</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Confirmed Bookings</div>
+                <div class="fs-2 fw-bold text-dark">@Model.ConfirmedBookings</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                <span>Upcoming Group Classes</span>
+                <a asp-controller="Classes" asp-action="Index" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Code</th>
+                            <th>Title</th>
+                            <th>Trainer</th>
+                            <th>Schedule</th>
+                            <th>Seats</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.UpcomingClasses)
+                        {
+                            <tr>
+                                <td><span class="badge bg-secondary">@item.ClassCode</span></td>
+                                <td>@item.Title</td>
+                                <td>@item.Trainer?.FullName</td>
+                                <td>@item.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@item.GetConfirmedBookingCount() / @item.Capacity</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                <span>Recent Notifications</span>
+                <a asp-controller="Notifications" asp-action="Index" class="btn btn-sm btn-outline-secondary">View Logs</a>
+            </div>
+            <div class="card-body">
+                @if (!Model.RecentNotifications.Any())
+                {
+                    <p class="text-muted mb-0">No notifications sent yet. Cancel or edit a booked class to trigger Email, SMS, and Push observers.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var note in Model.RecentNotifications)
+                        {
+                            <li class="list-group-item px-0">
+                                <div class="d-flex justify-content-between">
+                                    <span class="badge bg-dark">@note.Channel</span>
+                                    <small class="text-muted">@note.SentAtUtc.ToLocalTime().ToString("HH:mm:ss")</small>
+                                </div>
+                                <div class="fw-semibold mt-1">@note.RecipientName — @note.Subject</div>
+                                <small class="text-muted">@note.Body</small>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,73 @@
+@model IReadOnlyList<FitnessCenter.Domain.Entities.Member>
+@{
+    ViewData["Title"] = "Members";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold mb-0">Members</h2>
+    <a asp-action="Create" class="btn btn-primary">Add Member</a>
+</div>
+
+<form method="get" class="card border-0 shadow-sm mb-4">
+    <div class="card-body row g-2 align-items-center">
+        <div class="col-md-8">
+            <input type="text" name="search" value="@ViewData["Search"]" class="form-control" placeholder="Search by member name or member code..." />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-dark">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Code</th>
+                    <th>Full Name</th>
+                    <th>Email / Phone</th>
+                    <th>Plan</th>
+                    <th>Validity</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var member in Model)
+                {
+                    bool activeToday = member.IsMembershipActiveOn(DateTime.Today);
+                    <tr>
+                        <td><span class="badge bg-dark">@member.MemberCode</span></td>
+                        <td class="fw-semibold">@member.FullName</td>
+                        <td>
+                            <div>@member.Email</div>
+                            <small class="text-muted">@member.PhoneNumber</small>
+                        </td>
+                        <td><span class="badge bg-info text-dark">@member.PlanType</span></td>
+                        <td>@member.MembershipStartDate.ToString("yyyy-MM-dd") to @member.MembershipEndDate.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @if (activeToday)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Inactive / Expired</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@member.Id" class="btn btn-sm btn-outline-info">Details</a>
+                            <a asp-action="Edit" asp-route-id="@member.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@member.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this member?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

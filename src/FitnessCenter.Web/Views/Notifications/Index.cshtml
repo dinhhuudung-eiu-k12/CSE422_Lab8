@@ -1,0 +1,70 @@
+@model NotificationsPageViewModel
+@{
+    ViewData["Title"] = "Notifications & Logs";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Observer Notifications &amp; Singleton Logger</h2>
+        <small class="text-muted">Singleton Logger Instance ID: <code>@Model.LoggerInstanceId</code></small>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white fw-semibold">Dispatched Notifications (Email / SMS / Push)</div>
+            <div class="card-body">
+                @if (!Model.Notifications.Any())
+                {
+                    <p class="text-muted mb-0">No notifications yet. Edit or cancel a booked class to observe Email, SMS, and Push deliveries.</p>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var item in Model.Notifications)
+                        {
+                            <div class="list-group-item px-0">
+                                <div class="d-flex justify-content-between">
+                                    <span class="badge bg-primary">@item.Channel</span>
+                                    <small class="text-muted">@item.SentAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</small>
+                                </div>
+                                <div class="fw-semibold mt-1">@item.RecipientName (@item.RecipientContact)</div>
+                                <div class="small fw-semibold text-dark">@item.Subject</div>
+                                <div class="small text-muted">@item.Body</div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white fw-semibold">Application Logs (Singleton Logger &amp; Cache Decorator)</div>
+            <div class="table-responsive">
+                <table class="table table-sm table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Level</th>
+                            <th>Category</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in Model.Logs)
+                        {
+                            <tr>
+                                <td class="text-nowrap small">@log.TimestampUtc.ToLocalTime().ToString("HH:mm:ss")</td>
+                                <td><span class="badge bg-secondary">@log.Level</span></td>
+                                <td class="small fw-semibold">@log.Category</td>
+                                <td class="small">@log.Message</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,97 @@
+@using FitnessCenter.Domain.Enums
+@model BookingPageViewModel
+@{
+    ViewData["Title"] = "Class Bookings";
+}
+
+<h2 class="fw-bold mb-4">Class Bookings</h2>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-dark text-white fw-semibold">Book a Fitness Class (Service-Layer Rules Enforced)</div>
+    <form asp-action="Book" method="post" class="card-body row g-3 align-items-end">
+        <div class="col-md-5">
+            <label asp-for="Form.MemberId" class="form-label">Member</label>
+            <select asp-for="Form.MemberId" class="form-select">
+                <option value="0">-- Select Member --</option>
+                @foreach (var member in Model.Members)
+                {
+                    string state = member.IsMembershipActiveOn(DateTime.Today) ? "Active" : "Inactive";
+                    <option value="@member.Id">@member.MemberCode - @member.FullName (@member.PlanType, @state)</option>
+                }
+            </select>
+            <span asp-validation-for="Form.MemberId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-5">
+            <label asp-for="Form.FitnessClassId" class="form-label">Scheduled Class</label>
+            <select asp-for="Form.FitnessClassId" class="form-select">
+                <option value="0">-- Select Class --</option>
+                @foreach (var cls in Model.ScheduledClasses)
+                {
+                    <option value="@cls.Id">@cls.ClassCode - @cls.Title (@cls.StartTime.ToString("MM-dd HH:mm")-@cls.EndTime.ToString("HH:mm"), @cls.GetConfirmedBookingCount()/@cls.Capacity)</option>
+                }
+            </select>
+            <span asp-validation-for="Form.FitnessClassId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-success w-100">Book Class</button>
+        </div>
+    </form>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold">Booking History</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Member</th>
+                    <th>Plan</th>
+                    <th>Class</th>
+                    <th>Schedule</th>
+                    <th>Status</th>
+                    <th>Counts Toward Limit</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in Model.Bookings)
+                {
+                    <tr>
+                        <td class="fw-semibold">@booking.Member?.MemberCode - @booking.Member?.FullName</td>
+                        <td><span class="badge bg-info text-dark">@booking.Member?.PlanType</span></td>
+                        <td>@booking.FitnessClass?.ClassCode - @booking.FitnessClass?.Title</td>
+                        <td>@booking.FitnessClass?.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            @if (booking.Status == BookingStatus.Confirmed)
+                            {
+                                <span class="badge bg-success">Confirmed</span>
+                            }
+                            else if (booking.Status == BookingStatus.CancelledByClass)
+                            {
+                                <span class="badge bg-warning text-dark">Class Cancelled</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Cancelled by Member</span>
+                            }
+                        </td>
+                        <td>@(booking.CountsTowardPlanLimit() ? "Yes" : "No")</td>
+                        <td class="text-end">
+                            @if (booking.Status == BookingStatus.Confirmed)
+                            {
+                                <form asp-action="Cancel" asp-route-id="@booking.Id" method="post" class="d-inline" onsubmit="return confirm('Cancel this booking?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel Booking</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

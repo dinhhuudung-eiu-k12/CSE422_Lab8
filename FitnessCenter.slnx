@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FitnessCenter.Application/FitnessCenter.Application.csproj" />
+    <Project Path="src/FitnessCenter.Domain/FitnessCenter.Domain.csproj" />
+    <Project Path="src/FitnessCenter.Infrastructure/FitnessCenter.Infrastructure.csproj" />
+    <Project Path="src/FitnessCenter.Web/FitnessCenter.Web.csproj" />
+  </Folder>
+</Solution>

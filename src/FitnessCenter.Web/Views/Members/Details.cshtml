@@ -1,0 +1,81 @@
+@model FitnessCenter.Domain.Entities.Member
+@{
+    ViewData["Title"] = "Member Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">@Model.FullName</h2>
+        <span class="badge bg-dark">@Model.MemberCode</span>
+        <span class="badge bg-info text-dark">@Model.PlanType</span>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Profile Information</div>
+            <div class="card-body">
+                <p><strong>Email:</strong> @Model.Email</p>
+                <p><strong>Phone:</strong> @Model.PhoneNumber</p>
+                <p><strong>Period:</strong> @Model.MembershipStartDate.ToString("yyyy-MM-dd") to @Model.MembershipEndDate.ToString("yyyy-MM-dd")</p>
+                <p class="mb-0"><strong>Active Today:</strong> @(Model.IsMembershipActiveOn(DateTime.Today) ? "Yes" : "No")</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold">Payments</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Plan</th>
+                            <th>Months</th>
+                            <th>Final Amount</th>
+                            <th>Strategy</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.Payments)
+                        {
+                            <tr>
+                                <td>@p.PlanType</td>
+                                <td>@p.DurationMonths</td>
+                                <td>@p.FinalAmount.ToString("N0") VND</td>
+                                <td>@p.AppliedRule</td>
+                                <td><span class="badge bg-success">@p.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Bookings</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Class</th>
+                            <th>Start Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model.Bookings)
+                        {
+                            <tr>
+                                <td>@b.FitnessClass?.Title</td>
+                                <td>@b.FitnessClass?.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td><span class="badge bg-secondary">@b.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
